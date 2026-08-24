@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accent Conversion - Indian → US English</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --panel:#16181d;
+    --panel-2:#1c1f25;
+    --line:#2b2f36;
+    --fg:#d0d3d8;
+    --fg-dim:#868b93;
+    --accent:#d0d3d8;      /* no color - same as foreground */
+    --accent-2:#868b93;    /* no color - a dimmer neutral for the output side */
+    --mono:'SF Mono',ui-monospace,'Cascadia Code','JetBrains Mono',Menlo,Consolas,monospace;
+    --sans:ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--sans);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:0 20px 80px;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+
+  /* ---- Header ---- */
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:0.18em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:18px;
+  }
+  h1{
+    font-size:clamp(28px,5vw,44px);font-weight:650;letter-spacing:-0.02em;
+    line-height:1.08;margin-bottom:16px;
+  }
+  h1 .arrow{color:var(--fg-dim);font-weight:400;padding:0 6px}
+  .sub{color:var(--fg-dim);font-size:17px;max-width:620px}
+  .byline{
+    font-family:var(--mono);font-size:13px;color:var(--fg-dim);
+    margin-top:24px;
+  }
+  .byline a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  .byline a:hover{border-bottom-color:var(--accent)}
+
+  /* ---- Claims strip ---- */
+  .claims{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+    margin:40px 0 8px;
+  }
+  @media(max-width:640px){.claims{grid-template-columns:1fr}}
+  .claim{
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:16px 16px 18px;
+  }
+  .claim .n{
+    font-family:var(--mono);font-size:11px;color:var(--accent);
+    letter-spacing:0.1em;margin-bottom:8px;
+  }
+  .claim .t{font-size:14px;font-weight:600;margin-bottom:4px}
+  .claim .d{font-size:13px;color:var(--fg-dim);line-height:1.45}
+
+  /* ---- Section label ---- */
+  .section-label{
+    font-family:var(--mono);font-size:12px;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--fg-dim);
+    margin:56px 0 20px;padding-bottom:10px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .section-label .meta{color:var(--accent);font-size:11px}
+
+  /* ---- Sample card ---- */
+  .sample{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:22px;margin-bottom:22px;
+  }
+  .sample-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:6px;flex-wrap:wrap;gap:8px;
+  }
+  .sample-id{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:0.08em}
+  .sample-meta{font-family:var(--mono);font-size:12px;color:var(--fg-dim);letter-spacing:0.04em}
+  .sample-text{
+    font-size:15px;color:var(--fg);margin-bottom:20px;
+    padding-left:12px;border-left:2px solid var(--line);font-style:italic;
+  }
+
+  .players{
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;
+  }
+  @media(max-width:640px){.players{grid-template-columns:1fr}}
+  .player{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px 14px;
+  }
+  .player.in{border-top:2px solid var(--accent)}
+  .player.out{border-top:2px solid var(--accent-2)}
+  .player .tag{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.06em;
+    margin-bottom:10px;display:flex;align-items:center;gap:7px;
+  }
+  .player.in .tag{color:var(--accent)}
+  .player.out .tag{color:var(--accent-2)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .player.in .dot{background:var(--accent)}
+  .player.out .dot{background:var(--accent-2)}
+  audio{width:100%;height:34px}
+
+  .mel{margin-top:4px}
+  .mel img{
+    width:100%;display:block;border-radius:6px;border:1px solid var(--line);
+    background:var(--bg);
+  }
+  .mel-cap{
+    font-family:var(--mono);font-size:11px;color:var(--fg-dim);
+    margin-top:8px;line-height:1.5;
+  }
+  .mel-cap b{color:var(--fg);font-weight:600}
+
+  /* ---- How to read (temporal alignment note) ---- */
+  .note{
+    background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--accent);
+    border-radius:8px;padding:18px 20px;margin-top:8px;
+  }
+  .note h3{font-size:14px;font-weight:600;margin-bottom:8px}
+  .note p{font-size:13.5px;color:var(--fg-dim);line-height:1.6}
+
+  footer{
+    margin-top:64px;padding-top:24px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;color:var(--fg-dim);line-height:1.7;
+  }
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Speech AI · Accent Conversion</div>
+    <h1>Indian English <span class="arrow">→</span> US English</h1>
+    <p class="sub">
+      A TTS-based accent-conversion system that generates time-aligned parallel data -
+      same speaker, same phoneme durations - to train a streaming, real-time accent-conversion
+      model. Samples below are from native Hindi, Kannada, and Telugu speakers; the stacked
+      mel-spectrograms show the alignment holds.
+    </p>
+    <div class="byline">
+      Lakshmi Narayana Reddy B &nbsp;·&nbsp;
+      <a href="https://github.com/BNarayanaReddy/">GitHub</a> &nbsp;·&nbsp;
+      <a href="https://www.linkedin.com/in/bnarayanareddy/">LinkedIn</a>
+    </div>
+
+    <div class="claims">
+      <div class="claim">
+        <div class="n">01</div>
+        <div class="t">Accent transfer</div>
+        <div class="d">Indian-accent phonetics are re-rendered as US-accent output.</div>
+      </div>
+      <div class="claim">
+        <div class="n">02</div>
+        <div class="t">Duration preserved</div>
+        <div class="d">Phoneme-level timing is maintained - no stretching or collapse.</div>
+      </div>
+      <div class="claim">
+        <div class="n">03</div>
+        <div class="t">Natural to hear</div>
+        <div class="d">Output stays plausible and intelligible as real speech.</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-label">
+    <span>Paired samples</span>
+    <span class="meta" id="lang-summary">Indian accents → US</span>
+  </div>
+
+  <div id="samples"><!-- cards generated from the file list below --></div>
+
+  <script>
+  // ------------------------------------------------------------------
+  // List your sample file-stems here (the part before _input/_output).
+  // The native language and gender are parsed automatically from each
+  // stem, so to add a sample you only add its stem to this array.
+  // ------------------------------------------------------------------
+  const STEMS = [
+    "hindifullfemale_03368",
+    "hindifullmale_02757",
+    "kannadafullfemale_03228",
+    "kannadafullmale_00512",
+    "telugufemale_02967",
+    "telugumale_03181",
+  ];
+
+  const KNOWN_LANGS = ["hindi","kannada","telugu","tamil","malayalam","bengali",
+    "marathi","gujarati","punjabi","odia","assamese","urdu","english"];
+
+  function parse(stem){
+    const low = stem.toLowerCase();
+    let lang = KNOWN_LANGS.find(l => low.startsWith(l));
+    if(!lang){ const m = low.match(/^([a-z]+?)(full)?(fe)?male/); lang = m ? m[1] : "unknown"; }
+    const gender = low.includes("female") ? "Female" : (low.includes("male") ? "Male" : "");
+    const cap = lang.charAt(0).toUpperCase() + lang.slice(1);
+    return {lang: cap, gender};
+  }
+
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  const pad = n => String(n).padStart(2,"0");
+
+  const container = document.getElementById("samples");
+  const langsSeen = [];
+
+  STEMS.forEach((stem, idx) => {
+    const {lang, gender} = parse(stem);
+    if(!langsSeen.includes(lang)) langsSeen.push(lang);
+    const meta = gender ? `${lang} native speaker &nbsp;·&nbsp; ${gender}` : `${lang} native speaker`;
+    const alt = `Stacked mel-spectrograms, ${lang} native speaker${gender ? ", "+gender.toLowerCase() : ""}`;
+    const el = document.createElement("div");
+    el.className = "sample";
+    el.innerHTML = `
+      <div class="sample-head">
+        <span class="sample-id">SAMPLE ${pad(idx+1)}</span>
+        <span class="sample-meta">${meta}</span>
+      </div>
+      <div class="players">
+        <div class="player in">
+          <div class="tag"><span class="dot"></span>INPUT · Indian accent</div>
+          <audio controls preload="none" src="audio/${stem}_input.wav"></audio>
+        </div>
+        <div class="player out">
+          <div class="tag"><span class="dot"></span>OUTPUT · US accent</div>
+          <audio controls preload="none" src="audio/${stem}_output.wav"></audio>
+        </div>
+      </div>
+      <div class="mel">
+        <img src="images/${stem}_mel.png" alt="${alt}" loading="lazy">
+        <div class="mel-cap"><b>Top:</b> input (Indian). &nbsp;<b>Bottom:</b> output (US). &nbsp;
+          Shared time axis - output events land at the same times as the input.</div>
+      </div>`;
+    container.appendChild(el);
+  });
+
+  // Derive the section-label summary from the languages actually present
+  if(langsSeen.length){
+    document.getElementById("lang-summary").textContent =
+      langsSeen.join(" · ") + " → US";
+  }
+  </script>
+
+
+
+  <div class="section-label"><span>What this is for</span></div>
+  <div class="note">
+    <h3>Aligned synthetic data for a streaming model</h3>
+    <p>
+      This offline TTS system exists to solve a data problem: there is no large paired corpus
+      of the same speaker in an Indian and a US accent. By generating US-accent output that
+      stays time-aligned with the Indian-accent input - Female avatar, same phoneme durations -
+      it produces parallel training pairs that don't otherwise exist. That aligned data is what
+      makes it possible to train a <b>streaming, real-time accent-conversion model</b> downstream.
+      The shared-time-axis spectrograms above are the check that the alignment holds.
+    </p>
+  </div>
+
+  <footer>
+    Lakshmi Narayana Reddy B ·
+    <a href="https://github.com/BNarayanaReddy/">github.com/BNarayanaReddy</a><br>
+    Accent-conversion TTS · Indian → US English · aligned synthetic-data generation for streaming AC.
+  </footer>
+
+</div>
+</body>
+</html>
